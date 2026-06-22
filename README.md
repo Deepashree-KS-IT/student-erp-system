@@ -181,7 +181,7 @@ STUDENT-ERP
 ## Clone Repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/student-erp-system.git
+git clone https://github.com/Deepashree-KS-IT/student-erp-system.git
 ```
 
 ---
