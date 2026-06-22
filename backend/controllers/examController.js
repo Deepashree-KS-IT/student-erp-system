@@ -1,42 +1,63 @@
-import Exam from "../models/Exam.js";
+const Exam = require("../models/Exam");
 
-// GET ALL EXAMS
-export const getExams = async (req, res) => {
-  try {
-    const exams = await Exam.find();
+exports.getExams = async(req,res)=>{
+try{
 
-    res.json(exams);
-  } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
-  }
+const exams = await Exam.find();
+
+res.json(exams);
+
+}
+catch(error){
+res.status(500).json(error);
+}
 };
 
-// ADD EXAM
-export const addExam = async (req, res) => {
-  try {
-    const exam = await Exam.create(req.body);
+exports.addExam = async(req,res)=>{
+try{
 
-    res.status(201).json(exam);
-  } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
-  }
+const exam = await Exam.create(req.body);
+
+res.status(201).json(exam);
+
+}
+catch(error){
+res.status(500).json(error);
+}
 };
 
-// DELETE EXAM
-export const deleteExam = async (req, res) => {
-  try {
-    await Exam.findByIdAndDelete(req.params.id);
+exports.updateExam = async(req,res)=>{
+try{
 
-    res.json({
-      message: "Exam Deleted",
-    });
-  } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
-  }
+const exam = await Exam.findByIdAndUpdate(
+req.params.id,
+req.body,
+{
+new:true
+}
+);
+
+res.json(exam);
+
+}
+catch(error){
+res.status(500).json(error);
+}
+};
+
+exports.deleteExam = async(req,res)=>{
+try{
+
+await Exam.findByIdAndDelete(
+req.params.id
+);
+
+res.json({
+message:"Deleted Successfully"
+});
+
+}
+catch(error){
+res.status(500).json(error);
+}
 };

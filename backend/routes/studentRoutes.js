@@ -4,25 +4,17 @@ const router = express.Router();
 
 const {
   getStudents,
-  getStudentById,
-  createStudent,
+  addStudent,
   updateStudent,
   deleteStudent,
 } = require("../controllers/studentController");
 
-// GET ALL
 router.get("/", getStudents);
 
-// GET ONE
-router.get("/:id", getStudentById);
+router.post("/", addStudent);
 
-// CREATE
-router.post("/", createStudent);
-
-// UPDATE
 router.put("/:id", updateStudent);
 
-// DELETE
 router.delete("/:id", deleteStudent);
 
 module.exports = router;

@@ -1,38 +1,27 @@
-import mongoose from "mongoose";
+const mongoose = require("mongoose");
 
 const resultSchema = new mongoose.Schema(
-  {
-    studentName: {
-      type: String,
-      required: true,
+{
+    studentName:{
+        type:String,
+        required:true
     },
 
-    subject: {
-      type: String,
-      required: true,
+    subject:{
+        type:String,
+        required:true
     },
 
-    marksObtained: {
-      type: Number,
-      required: true,
-    },
+    marks:{
+        type:Number,
+        required:true
+    }
+},
+{
+    timestamps:true
+});
 
-    totalMarks: {
-      type: Number,
-      required: true,
-    },
-
-    grade: {
-      type: String,
-      required: true,
-    },
-  },
-  {
-    timestamps: true,
-  }
-);
-
-export default mongoose.model(
-  "Result",
-  resultSchema
+module.exports = mongoose.model(
+"Result",
+resultSchema
 );

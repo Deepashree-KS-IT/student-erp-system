@@ -3,15 +3,20 @@ const express = require("express");
 const router = express.Router();
 
 const {
-  getFaculty,
-  addFaculty,
-  deleteFaculty,
-} = require("../controllers/facultyController");
+getFaculty,
+addFaculty,
+updateFaculty,
+deleteFaculty
+}
+=
+require("../controllers/facultyController");
 
-router.get("/", getFaculty);
+router.get("/",getFaculty);
 
-router.post("/", addFaculty);
+router.post("/",addFaculty);
 
-router.delete("/:id", deleteFaculty);
+router.put("/:id",updateFaculty);
+
+router.delete("/:id",deleteFaculty);
 
 module.exports = router;

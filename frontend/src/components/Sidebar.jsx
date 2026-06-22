@@ -23,63 +23,74 @@ function Sidebar() {
   return (
     <div
       style={{
-        width: "250px",
+        width: "260px",
         minHeight: "100vh",
-        background: "#1e293b",
+        background: "#0f172a",
         color: "white",
-        padding: "20px",
+        padding: "25px",
+        position: "sticky",
+        top: 0,
       }}
     >
-      <h2
+      <h1
         style={{
-          marginBottom: "30px",
           textAlign: "center",
+          marginBottom: "40px",
         }}
       >
-        Student ERP
-      </h2>
+        🎓 Student ERP
+      </h1>
 
       <nav
         style={{
           display: "flex",
           flexDirection: "column",
-          gap: "18px",
+          gap: "15px",
         }}
       >
         <Link style={linkStyle} to="/dashboard">
-          <FaHome /> Dashboard
+          <FaHome />
+          Dashboard
         </Link>
 
         <Link style={linkStyle} to="/students">
-          <FaUserGraduate /> Students
+          <FaUserGraduate />
+          Students
         </Link>
 
         <Link style={linkStyle} to="/faculty">
-          <FaChalkboardTeacher /> Faculty
+          <FaChalkboardTeacher />
+          Faculty
         </Link>
 
         <Link style={linkStyle} to="/courses">
-          <FaBook /> Courses
+          <FaBook />
+          Courses
         </Link>
 
         <Link style={linkStyle} to="/attendance">
-          <FaClipboardCheck /> Attendance
+          <FaClipboardCheck />
+          Attendance
         </Link>
 
         <Link style={linkStyle} to="/fees">
-          <FaMoneyBill /> Fees
+          <FaMoneyBill />
+          Fees
         </Link>
 
         <Link style={linkStyle} to="/exams">
-          <FaFileAlt /> Exams
+          <FaFileAlt />
+          Exams
         </Link>
 
         <Link style={linkStyle} to="/results">
-          <FaFileAlt /> Results
+          <FaFileAlt />
+          Results
         </Link>
 
         <Link style={linkStyle} to="/notices">
-          <FaBullhorn /> Notices
+          <FaBullhorn />
+          Notices
         </Link>
 
         <button
@@ -99,22 +110,25 @@ const linkStyle = {
   textDecoration: "none",
   display: "flex",
   alignItems: "center",
-  gap: "10px",
-  padding: "10px",
-  borderRadius: "6px",
+  gap: "15px",
+  padding: "15px",
+  borderRadius: "10px",
+  background: "#1e293b",
+  fontSize: "16px",
 };
 
 const logoutStyle = {
-  background: "red",
+  background: "#dc2626",
   color: "white",
   border: "none",
-  padding: "10px",
-  borderRadius: "6px",
+  padding: "15px",
+  borderRadius: "10px",
   cursor: "pointer",
   display: "flex",
   alignItems: "center",
-  gap: "10px",
+  gap: "15px",
   marginTop: "20px",
+  fontSize: "16px",
 };
 
 export default Sidebar;

@@ -1,20 +1,22 @@
-import express from "express";
-
-import {
-  getNotices,
-  addNotice,
-  deleteNotice,
-} from "../controllers/noticeController.js";
+const express = require("express");
 
 const router = express.Router();
 
-router.get("/", getNotices);
+const {
+getNotices,
+addNotice,
+updateNotice,
+deleteNotice
+}
+=
+require("../controllers/noticeController");
 
-router.post("/", addNotice);
+router.get("/",getNotices);
 
-router.delete(
-  "/:id",
-  deleteNotice
-);
+router.post("/",addNotice);
 
-export default router;
+router.put("/:id",updateNotice);
+
+router.delete("/:id",deleteNotice);
+
+module.exports = router;

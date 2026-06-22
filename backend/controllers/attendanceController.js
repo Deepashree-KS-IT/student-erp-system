@@ -1,54 +1,64 @@
 const Attendance = require("../models/Attendance");
 
-// GET ALL ATTENDANCE
-const getAttendance = async (req, res) => {
-  try {
-    const attendance = await Attendance.find();
+// GET
+exports.getAttendance = async (req,res)=>{
+try{
 
-    res.status(200).json(attendance);
-  } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
-  }
+const data = await Attendance.find();
+
+res.json(data);
+
+}
+catch(error){
+res.status(500).json(error);
+}
 };
 
-// ADD ATTENDANCE
-const addAttendance = async (req, res) => {
-  try {
-    const attendance =
-      await Attendance.create(req.body);
+// ADD
+exports.addAttendance = async(req,res)=>{
+try{
 
-    res.status(201).json(attendance);
-  } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
-  }
+const attendance = await Attendance.create(req.body);
+
+res.status(201).json(attendance);
+
+}
+catch(error){
+res.status(500).json(error);
+}
 };
 
-// DELETE ATTENDANCE
-const deleteAttendance = async (
-  req,
-  res
-) => {
-  try {
-    await Attendance.findByIdAndDelete(
-      req.params.id
-    );
+// UPDATE
+exports.updateAttendance = async(req,res)=>{
+try{
 
-    res.status(200).json({
-      message: "Attendance Deleted",
-    });
-  } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
-  }
+const attendance = await Attendance.findByIdAndUpdate(
+req.params.id,
+req.body,
+{
+new:true
+});
+
+res.json(attendance);
+
+}
+catch(error){
+res.status(500).json(error);
+}
 };
 
-module.exports = {
-  getAttendance,
-  addAttendance,
-  deleteAttendance,
+// DELETE
+exports.deleteAttendance = async(req,res)=>{
+try{
+
+await Attendance.findByIdAndDelete(req.params.id);
+
+res.json({
+message:"Deleted Successfully"
+});
+
+}
+catch(error){
+res.status(500).json(error);
+}
 };

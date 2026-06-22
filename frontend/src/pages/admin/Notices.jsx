@@ -1,210 +1,183 @@
-import { useEffect, useState } from "react";
+import {useState,useEffect} from "react";
 import axios from "axios";
-import Layout from "../../components/Layout";
+import Sidebar from "../../components/Sidebar";
 
-function Notices() {
-  const [notices, setNotices] = useState([]);
+function Notices(){
 
-  const [title, setTitle] = useState("");
-  const [description, setDescription] =
-    useState("");
-  const [date, setDate] = useState("");
+const [notices,setNotices]=useState([]);
 
-  useEffect(() => {
-    fetchNotices();
-  }, []);
+const [title,setTitle]=useState("");
+const [description,setDescription]=useState("");
+const [date,setDate]=useState("");
 
-  const fetchNotices = async () => {
-    try {
-      const res = await axios.get(
-        "http://localhost:5000/api/notices"
-      );
+const [editingId,setEditingId]=useState(null);
 
-      setNotices(res.data);
-    } catch (error) {
-      console.log(error);
-    }
-  };
+useEffect(()=>{
+fetchNotices();
+},[]);
 
-  const addNotice = async () => {
-    if (!title || !description || !date) {
-      alert("Fill all fields");
-      return;
-    }
+const fetchNotices=async()=>{
+const res=await axios.get(
+"http://localhost:5000/api/notices"
+);
 
-    try {
-      await axios.post(
-        "http://localhost:5000/api/notices",
-        {
-          title,
-          description,
-          date,
-        }
-      );
+setNotices(res.data);
+};
 
-      setTitle("");
-      setDescription("");
-      setDate("");
+const handleSubmit=async()=>{
 
-      fetchNotices();
-    } catch (error) {
-      console.log(error);
-    }
-  };
+if(editingId){
 
-  const deleteNotice = async (id) => {
-    try {
-      await axios.delete(
-        `http://localhost:5000/api/notices/${id}`
-      );
+await axios.put(
+`http://localhost:5000/api/notices/${editingId}`,
+{
+title,
+description,
+date
+}
+);
 
-      fetchNotices();
-    } catch (error) {
-      console.log(error);
-    }
-  };
+setEditingId(null);
 
-  return (
-    <Layout>
-      <div>
-        <h2>Notice Board</h2>
+}
+else{
 
-        <div style={formStyle}>
-          <input
-            type="text"
-            placeholder="Notice Title"
-            value={title}
-            onChange={(e) =>
-              setTitle(e.target.value)
-            }
-            style={inputStyle}
-          />
+await axios.post(
+"http://localhost:5000/api/notices",
+{
+title,
+description,
+date
+}
+);
 
-          <input
-            type="text"
-            placeholder="Description"
-            value={description}
-            onChange={(e) =>
-              setDescription(
-                e.target.value
-              )
-            }
-            style={inputStyle}
-          />
-
-          <input
-            type="date"
-            value={date}
-            onChange={(e) =>
-              setDate(e.target.value)
-            }
-            style={inputStyle}
-          />
-
-          <button
-            onClick={addNotice}
-            style={addBtn}
-          >
-            Add Notice
-          </button>
-        </div>
-
-        <table style={tableStyle}>
-          <thead>
-            <tr>
-              <th style={thStyle}>Title</th>
-              <th style={thStyle}>
-                Description
-              </th>
-              <th style={thStyle}>Date</th>
-              <th style={thStyle}>
-                Action
-              </th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {notices.map((notice) => (
-              <tr key={notice._id}>
-                <td style={tdStyle}>
-                  {notice.title}
-                </td>
-
-                <td style={tdStyle}>
-                  {notice.description}
-                </td>
-
-                <td style={tdStyle}>
-                  {notice.date}
-                </td>
-
-                <td style={tdStyle}>
-                  <button
-                    onClick={() =>
-                      deleteNotice(
-                        notice._id
-                      )
-                    }
-                    style={deleteBtn}
-                  >
-                    Delete
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </Layout>
-  );
 }
 
-const formStyle = {
-  display: "flex",
-  gap: "10px",
-  flexWrap: "wrap",
-  marginBottom: "20px",
+setTitle("");
+setDescription("");
+setDate("");
+
+fetchNotices();
+
 };
 
-const inputStyle = {
-  padding: "10px",
-  border: "1px solid #ccc",
-  borderRadius: "6px",
+const editNotice=(item)=>{
+
+setEditingId(item._id);
+
+setTitle(item.title);
+setDescription(item.description);
+setDate(item.date);
+
 };
 
-const addBtn = {
-  background: "#2563eb",
-  color: "white",
-  border: "none",
-  padding: "10px 20px",
-  borderRadius: "6px",
-  cursor: "pointer",
+const deleteNotice=async(id)=>{
+
+await axios.delete(
+`http://localhost:5000/api/notices/${id}`
+);
+
+fetchNotices();
+
 };
 
-const deleteBtn = {
-  background: "red",
-  color: "white",
-  border: "none",
-  padding: "8px 12px",
-  borderRadius: "5px",
-  cursor: "pointer",
-};
+return(
 
-const tableStyle = {
-  width: "100%",
-  borderCollapse: "collapse",
-  background: "white",
-};
+<div style={{display:"flex"}}>
 
-const thStyle = {
-  padding: "12px",
-  borderBottom: "1px solid #ddd",
-  textAlign: "left",
-};
+<Sidebar/>
 
-const tdStyle = {
-  padding: "12px",
-  borderBottom: "1px solid #eee",
-};
+<div
+style={{
+width:"100%",
+padding:"30px",
+background:"#f1f5f9",
+minHeight:"100vh"
+}}
+>
+
+<h1>Notices</h1>
+
+<input
+placeholder="Title"
+value={title}
+onChange={(e)=>setTitle(e.target.value)}
+/>
+
+<input
+placeholder="Description"
+value={description}
+onChange={(e)=>setDescription(e.target.value)}
+/>
+
+<input
+placeholder="Date"
+value={date}
+onChange={(e)=>setDate(e.target.value)}
+/>
+
+<button onClick={handleSubmit}>
+{editingId ? "Update" : "Add"}
+</button>
+
+<table border="1" width="100%">
+
+<thead>
+
+<tr>
+<th>Title</th>
+<th>Description</th>
+<th>Date</th>
+<th>Edit</th>
+<th>Delete</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+{
+notices.map((item)=>(
+
+<tr key={item._id}>
+
+<td>{item.title}</td>
+
+<td>{item.description}</td>
+
+<td>{item.date}</td>
+
+<td>
+<button
+onClick={()=>editNotice(item)}
+>
+Edit
+</button>
+</td>
+
+<td>
+<button
+onClick={()=>deleteNotice(item._id)}
+>
+Delete
+</button>
+</td>
+
+</tr>
+
+))
+}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+);
+
+}
 
 export default Notices;

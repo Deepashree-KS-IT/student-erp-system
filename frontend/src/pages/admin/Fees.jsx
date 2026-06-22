@@ -1,192 +1,176 @@
-import { useState, useEffect } from "react";
+import {useState,useEffect} from "react";
 import axios from "axios";
+import Sidebar from "../../components/Sidebar";
 
-const Fees = () => {
-  const [fees, setFees] = useState([]);
+function Fees(){
 
-  const [search, setSearch] = useState("");
-  const [student, setStudent] = useState("");
-  const [amount, setAmount] = useState("");
-  const [status, setStatus] = useState("Pending");
+const [fees,setFees]=useState([]);
 
-  useEffect(() => {
-    fetchFees();
-  }, []);
+const [name,setName]=useState("");
+const [amount,setAmount]=useState("");
+const [status,setStatus]=useState("");
 
-  const fetchFees = async () => {
-    try {
-      const res = await axios.get(
-        "http://localhost:5000/api/fees"
-      );
+const [editingId,setEditingId]=useState(null);
 
-      setFees(res.data);
-    } catch (error) {
-      console.log(error);
-    }
-  };
+useEffect(()=>{
+fetchFees();
+},[]);
 
-  const addFee = async () => {
-    if (!student || !amount) {
-      alert("Fill all fields");
-      return;
-    }
+const fetchFees=async()=>{
+const res=await axios.get(
+"http://localhost:5000/api/fees"
+);
 
-    try {
-      await axios.post(
-        "http://localhost:5000/api/fees",
-        {
-          student,
-          amount,
-          status,
-        }
-      );
-
-      setStudent("");
-      setAmount("");
-      setStatus("Pending");
-
-      fetchFees();
-    } catch (error) {
-      console.log(error);
-    }
-  };
-
-  const deleteFee = async (id) => {
-    try {
-      await axios.delete(
-        `http://localhost:5000/api/fees/${id}`
-      );
-
-      fetchFees();
-    } catch (error) {
-      console.log(error);
-    }
-  };
-
-  const filteredFees = fees.filter((fee) =>
-    fee.student
-      .toLowerCase()
-      .includes(search.toLowerCase())
-  );
-
-  return (
-    <div style={{ padding: "30px" }}>
-      <h2>Fees Management</h2>
-
-      <input
-        type="text"
-        placeholder="Search Student..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        style={inputStyle}
-      />
-
-      <div
-        style={{
-          display: "flex",
-          gap: "10px",
-          marginTop: "20px",
-        }}
-      >
-        <input
-          type="text"
-          placeholder="Student Name"
-          value={student}
-          onChange={(e) => setStudent(e.target.value)}
-          style={inputStyle}
-        />
-
-        <input
-          type="number"
-          placeholder="Amount"
-          value={amount}
-          onChange={(e) => setAmount(e.target.value)}
-          style={inputStyle}
-        />
-
-        <select
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-          style={inputStyle}
-        >
-          <option>Paid</option>
-          <option>Pending</option>
-        </select>
-
-        <button
-          onClick={addFee}
-          style={buttonStyle}
-        >
-          Add Fee
-        </button>
-      </div>
-
-      <table style={tableStyle}>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Student</th>
-            <th>Amount</th>
-            <th>Status</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          {filteredFees.map((fee) => (
-            <tr key={fee._id}>
-              <td>{fee._id.slice(-6)}</td>
-              <td>{fee.student}</td>
-              <td>₹{fee.amount}</td>
-              <td>{fee.status}</td>
-
-              <td>
-                <button
-                  onClick={() =>
-                    deleteFee(fee._id)
-                  }
-                  style={deleteStyle}
-                >
-                  Delete
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
+setFees(res.data);
 };
 
-const inputStyle = {
-  padding: "12px",
-  width: "250px",
-  borderRadius: "8px",
-  border: "1px solid #ccc",
+const handleSubmit=async()=>{
+
+if(editingId){
+
+await axios.put(
+`http://localhost:5000/api/fees/${editingId}`,
+{
+name,
+amount,
+status
+}
+);
+
+setEditingId(null);
+
+}
+else{
+
+await axios.post(
+"http://localhost:5000/api/fees",
+{
+name,
+amount,
+status
+}
+);
+
+}
+
+setName("");
+setAmount("");
+setStatus("");
+
+fetchFees();
+
 };
 
-const buttonStyle = {
-  background: "#2563eb",
-  color: "#fff",
-  border: "none",
-  padding: "12px 20px",
-  borderRadius: "8px",
-  cursor: "pointer",
+const editFee=(item)=>{
+
+setEditingId(item._id);
+
+setName(item.name);
+setAmount(item.amount);
+setStatus(item.status);
+
 };
 
-const deleteStyle = {
-  background: "red",
-  color: "white",
-  border: "none",
-  padding: "8px 15px",
-  borderRadius: "5px",
-  cursor: "pointer",
+const deleteFee=async(id)=>{
+
+await axios.delete(
+`http://localhost:5000/api/fees/${id}`
+);
+
+fetchFees();
+
 };
 
-const tableStyle = {
-  width: "100%",
-  marginTop: "30px",
-  borderCollapse: "collapse",
-};
+return(
+
+<div style={{display:"flex"}}>
+
+<Sidebar/>
+
+<div style={{
+width:"100%",
+padding:"30px",
+background:"#f1f5f9",
+minHeight:"100vh"
+}}>
+
+<h1>Fee Management</h1>
+
+<input
+placeholder="Student Name"
+value={name}
+onChange={(e)=>setName(e.target.value)}
+/>
+
+<input
+placeholder="Amount"
+value={amount}
+onChange={(e)=>setAmount(e.target.value)}
+/>
+
+<input
+placeholder="Status"
+value={status}
+onChange={(e)=>setStatus(e.target.value)}
+/>
+
+<button onClick={handleSubmit}>
+{editingId ? "Update" : "Add"}
+</button>
+
+<table border="1" width="100%">
+<thead>
+
+<tr>
+<th>Name</th>
+<th>Amount</th>
+<th>Status</th>
+<th>Edit</th>
+<th>Delete</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+{
+fees.map((item)=>(
+
+<tr key={item._id}>
+
+<td>{item.name}</td>
+
+<td>{item.amount}</td>
+
+<td>{item.status}</td>
+
+<td>
+<button onClick={()=>editFee(item)}>
+Edit
+</button>
+</td>
+
+<td>
+<button onClick={()=>deleteFee(item._id)}>
+Delete
+</button>
+</td>
+
+</tr>
+
+))
+}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+);
+
+}
 
 export default Fees;

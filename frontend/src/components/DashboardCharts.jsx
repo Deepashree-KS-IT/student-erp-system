@@ -31,14 +31,8 @@ function DashboardCharts() {
   ];
 
   const feeData = [
-    {
-      status: "Paid",
-      count: 8,
-    },
-    {
-      status: "Pending",
-      count: 3,
-    },
+    { status: "Paid", count: 8 },
+    { status: "Pending", count: 3 },
   ];
 
   const COLORS = [
@@ -58,7 +52,6 @@ function DashboardCharts() {
         boxShadow: "0 2px 10px rgba(0,0,0,0.1)",
       }}
     >
-      {/* PIE CHART */}
       <h2>Student Distribution</h2>
 
       <div
@@ -76,19 +69,12 @@ function DashboardCharts() {
               outerRadius={120}
               label
             >
-              {studentData.map(
-                (entry, index) => (
-                  <Cell
-                    key={index}
-                    fill={
-                      COLORS[
-                        index %
-                          COLORS.length
-                      ]
-                    }
-                  />
-                )
-              )}
+              {studentData.map((entry, index) => (
+                <Cell
+                  key={index}
+                  fill={COLORS[index % COLORS.length]}
+                />
+              ))}
             </Pie>
 
             <Tooltip />
@@ -96,12 +82,7 @@ function DashboardCharts() {
         </ResponsiveContainer>
       </div>
 
-      {/* ATTENDANCE LINE CHART */}
-      <h2
-        style={{
-          marginTop: "40px",
-        }}
-      >
+      <h2 style={{ marginTop: "40px" }}>
         Attendance Analytics
       </h2>
 
@@ -112,17 +93,11 @@ function DashboardCharts() {
         }}
       >
         <ResponsiveContainer>
-          <LineChart
-            data={attendanceData}
-          >
+          <LineChart data={attendanceData}>
             <CartesianGrid strokeDasharray="3 3" />
-
             <XAxis dataKey="month" />
-
             <YAxis />
-
             <Tooltip />
-
             <Line
               type="monotone"
               dataKey="attendance"
@@ -133,12 +108,7 @@ function DashboardCharts() {
         </ResponsiveContainer>
       </div>
 
-      {/* FEES BAR CHART */}
-      <h2
-        style={{
-          marginTop: "40px",
-        }}
-      >
+      <h2 style={{ marginTop: "40px" }}>
         Fee Status
       </h2>
 
@@ -151,13 +121,9 @@ function DashboardCharts() {
         <ResponsiveContainer>
           <BarChart data={feeData}>
             <CartesianGrid strokeDasharray="3 3" />
-
             <XAxis dataKey="status" />
-
             <YAxis />
-
             <Tooltip />
-
             <Bar
               dataKey="count"
               fill="#10b981"

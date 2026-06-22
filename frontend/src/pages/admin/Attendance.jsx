@@ -1,200 +1,180 @@
-import { useState, useEffect } from "react";
+import {useState,useEffect} from "react";
 import axios from "axios";
+import Sidebar from "../../components/Sidebar";
 
-function Attendance() {
-  const [attendance, setAttendance] = useState([]);
+function Attendance(){
 
-  const [studentName, setStudentName] = useState("");
-  const [subject, setSubject] = useState("");
-  const [percentage, setPercentage] = useState("");
+const [records,setRecords]=useState([]);
 
-  const [search, setSearch] = useState("");
+const [name,setName]=useState("");
+const [subject,setSubject]=useState("");
+const [percentage,setPercentage]=useState("");
 
-  useEffect(() => {
-    fetchAttendance();
-  }, []);
+const [editingId,setEditingId]=useState(null);
 
-  const fetchAttendance = async () => {
-    try {
-      const res = await axios.get(
-        "http://localhost:5000/api/attendance"
-      );
+useEffect(()=>{
+fetchAttendance();
+},[]);
 
-      setAttendance(res.data);
-    } catch (error) {
-      console.log(error);
-    }
-  };
+const fetchAttendance=async()=>{
+const res=await axios.get(
+"http://localhost:5000/api/attendance"
+);
 
-  const addAttendance = async () => {
-    if (!studentName || !subject || !percentage) {
-      alert("Fill all fields");
-      return;
-    }
+setRecords(res.data);
+};
 
-    try {
-      await axios.post(
-        "http://localhost:5000/api/attendance",
-        {
-          studentName,
-          subject,
-          percentage,
-        }
-      );
+const handleSubmit=async()=>{
 
-      setStudentName("");
-      setSubject("");
-      setPercentage("");
+if(editingId){
 
-      fetchAttendance();
-    } catch (error) {
-      console.log(error);
-    }
-  };
+await axios.put(
+`http://localhost:5000/api/attendance/${editingId}`,
+{
+name,
+subject,
+percentage
+}
+);
 
-  const deleteAttendance = async (id) => {
-    try {
-      await axios.delete(
-        `http://localhost:5000/api/attendance/${id}`
-      );
+setEditingId(null);
 
-      fetchAttendance();
-    } catch (error) {
-      console.log(error);
-    }
-  };
+}
+else{
 
-  const filteredAttendance = attendance.filter(
-    (item) =>
-      item.studentName
-        .toLowerCase()
-        .includes(search.toLowerCase())
-  );
+await axios.post(
+"http://localhost:5000/api/attendance",
+{
+name,
+subject,
+percentage
+}
+);
 
-  return (
-    <div style={{ padding: "30px" }}>
-      <h2>Attendance Management</h2>
-
-      <input
-        type="text"
-        placeholder="Search Student..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        style={inputStyle}
-      />
-
-      <div
-        style={{
-          display: "flex",
-          gap: "10px",
-          marginTop: "20px",
-          flexWrap: "wrap",
-        }}
-      >
-        <input
-          type="text"
-          placeholder="Student Name"
-          value={studentName}
-          onChange={(e) =>
-            setStudentName(e.target.value)
-          }
-          style={inputStyle}
-        />
-
-        <input
-          type="text"
-          placeholder="Subject"
-          value={subject}
-          onChange={(e) =>
-            setSubject(e.target.value)
-          }
-          style={inputStyle}
-        />
-
-        <input
-          type="number"
-          placeholder="Attendance %"
-          value={percentage}
-          onChange={(e) =>
-            setPercentage(e.target.value)
-          }
-          style={inputStyle}
-        />
-
-        <button
-          onClick={addAttendance}
-          style={buttonStyle}
-        >
-          Add Attendance
-        </button>
-      </div>
-
-      <table style={tableStyle}>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Student</th>
-            <th>Subject</th>
-            <th>Attendance %</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          {filteredAttendance.map((item) => (
-            <tr key={item._id}>
-              <td>{item._id.slice(-5)}</td>
-              <td>{item.studentName}</td>
-              <td>{item.subject}</td>
-              <td>{item.percentage}</td>
-
-              <td>
-                <button
-                  onClick={() =>
-                    deleteAttendance(item._id)
-                  }
-                  style={deleteStyle}
-                >
-                  Delete
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
 }
 
-const inputStyle = {
-  padding: "12px",
-  borderRadius: "8px",
-  border: "1px solid #ccc",
-  width: "250px",
+setName("");
+setSubject("");
+setPercentage("");
+
+fetchAttendance();
+
 };
 
-const buttonStyle = {
-  background: "#2563eb",
-  color: "#fff",
-  border: "none",
-  padding: "12px 20px",
-  borderRadius: "8px",
-  cursor: "pointer",
+const editAttendance=(item)=>{
+setEditingId(item._id);
+
+setName(item.name);
+setSubject(item.subject);
+setPercentage(item.percentage);
 };
 
-const deleteStyle = {
-  background: "red",
-  color: "white",
-  border: "none",
-  padding: "8px 15px",
-  borderRadius: "5px",
-  cursor: "pointer",
+const deleteAttendance=async(id)=>{
+
+await axios.delete(
+`http://localhost:5000/api/attendance/${id}`
+);
+
+fetchAttendance();
+
 };
 
-const tableStyle = {
-  width: "100%",
-  marginTop: "30px",
-  borderCollapse: "collapse",
-};
+return(
+
+<div style={{display:"flex"}}>
+
+<Sidebar/>
+
+<div
+style={{
+width:"100%",
+padding:"30px",
+background:"#f1f5f9",
+minHeight:"100vh"
+}}
+>
+
+<h1>Attendance</h1>
+
+<input
+placeholder="Student Name"
+value={name}
+onChange={(e)=>setName(e.target.value)}
+/>
+
+<input
+placeholder="Subject"
+value={subject}
+onChange={(e)=>setSubject(e.target.value)}
+/>
+
+<input
+placeholder="Attendance %"
+value={percentage}
+onChange={(e)=>setPercentage(e.target.value)}
+/>
+
+<button onClick={handleSubmit}>
+{editingId ? "Update" : "Add"}
+</button>
+
+<table border="1" width="100%">
+<thead>
+
+<tr>
+<th>Name</th>
+<th>Subject</th>
+<th>Percentage</th>
+<th>Edit</th>
+<th>Delete</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+{
+records.map((item)=>(
+
+<tr key={item._id}>
+
+<td>{item.name}</td>
+
+<td>{item.subject}</td>
+
+<td>{item.percentage}%</td>
+
+<td>
+<button
+onClick={()=>editAttendance(item)}
+>
+Edit
+</button>
+</td>
+
+<td>
+<button
+onClick={()=>deleteAttendance(item._id)}
+>
+Delete
+</button>
+</td>
+
+</tr>
+
+))
+}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+);
+
+}
 
 export default Attendance;

@@ -1,17 +1,22 @@
-import express from "express";
-
-import {
-  getExams,
-  addExam,
-  deleteExam,
-} from "../controllers/examController.js";
+const express = require("express");
 
 const router = express.Router();
 
-router.get("/", getExams);
+const {
+getExams,
+addExam,
+updateExam,
+deleteExam
+}
+=
+require("../controllers/examController");
 
-router.post("/", addExam);
+router.get("/",getExams);
 
-router.delete("/:id", deleteExam);
+router.post("/",addExam);
 
-export default router;
+router.put("/:id",updateExam);
+
+router.delete("/:id",deleteExam);
+
+module.exports = router;

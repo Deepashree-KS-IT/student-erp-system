@@ -1,55 +1,64 @@
-import Notice from "../models/Notice.js";
+const Notice = require("../models/Notice");
 
-// GET ALL
-export const getNotices = async (
-  req,
-  res
-) => {
-  try {
-    const notices =
-      await Notice.find();
+// GET
+exports.getNotices = async(req,res)=>{
+try{
 
-    res.json(notices);
-  } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
-  }
+const notices = await Notice.find();
+
+res.json(notices);
+
+}
+catch(error){
+res.status(500).json(error);
+}
 };
 
 // ADD
-export const addNotice = async (
-  req,
-  res
-) => {
-  try {
-    const notice =
-      await Notice.create(req.body);
+exports.addNotice = async(req,res)=>{
+try{
 
-    res.status(201).json(notice);
-  } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
-  }
+const notice = await Notice.create(req.body);
+
+res.status(201).json(notice);
+
+}
+catch(error){
+res.status(500).json(error);
+}
+};
+
+// UPDATE
+exports.updateNotice = async(req,res)=>{
+try{
+
+const notice = await Notice.findByIdAndUpdate(
+req.params.id,
+req.body,
+{
+new:true
+});
+
+res.json(notice);
+
+}
+catch(error){
+res.status(500).json(error);
+}
 };
 
 // DELETE
-export const deleteNotice = async (
-  req,
-  res
-) => {
-  try {
-    await Notice.findByIdAndDelete(
-      req.params.id
-    );
+exports.deleteNotice = async(req,res)=>{
+try{
 
-    res.json({
-      message: "Notice Deleted",
-    });
-  } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
-  }
+await Notice.findByIdAndDelete(req.params.id);
+
+res.json({
+message:"Deleted Successfully"
+});
+
+}
+catch(error){
+res.status(500).json(error);
+}
 };

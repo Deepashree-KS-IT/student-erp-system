@@ -3,17 +3,20 @@ const express = require("express");
 const router = express.Router();
 
 const {
-  getAttendance,
-  addAttendance,
-  deleteAttendance,
-} = require(
-  "../controllers/attendanceController"
-);
+getAttendance,
+addAttendance,
+updateAttendance,
+deleteAttendance
+}
+=
+require("../controllers/attendanceController");
 
-router.get("/", getAttendance);
+router.get("/",getAttendance);
 
-router.post("/", addAttendance);
+router.post("/",addAttendance);
 
-router.delete("/:id", deleteAttendance);
+router.put("/:id",updateAttendance);
+
+router.delete("/:id",deleteAttendance);
 
 module.exports = router;

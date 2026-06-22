@@ -3,15 +3,20 @@ const express = require("express");
 const router = express.Router();
 
 const {
-  getFees,
-  addFee,
-  deleteFee,
-} = require("../controllers/feeController");
+getFees,
+addFee,
+updateFee,
+deleteFee
+}
+=
+require("../controllers/feeController");
 
-router.get("/", getFees);
+router.get("/",getFees);
 
-router.post("/", addFee);
+router.post("/",addFee);
 
-router.delete("/:id", deleteFee);
+router.put("/:id",updateFee);
+
+router.delete("/:id",deleteFee);
 
 module.exports = router;

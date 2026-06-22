@@ -1,77 +1,66 @@
-import Result from "../models/Result.js";
+const Result = require("../models/Result");
 
-export const getResults = async (
-  req,
-  res
-) => {
-  try {
-    const results = await Result.find();
+// GET
+exports.getResults = async(req,res)=>{
+try{
 
-    res.json(results);
-  } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
-  }
+const results = await Result.find();
+
+res.json(results);
+
+}
+catch(error){
+res.status(500).json(error);
+}
 };
 
-export const addResult = async (
-  req,
-  res
-) => {
-  try {
-    const {
-      studentName,
-      subject,
-      marksObtained,
-      totalMarks,
-    } = req.body;
+// ADD
+exports.addResult = async(req,res)=>{
+try{
 
-    const percentage =
-      (marksObtained / totalMarks) * 100;
+const result = await Result.create(req.body);
 
-    let grade = "F";
+res.status(201).json(result);
 
-    if (percentage >= 90) grade = "A+";
-    else if (percentage >= 80)
-      grade = "A";
-    else if (percentage >= 70)
-      grade = "B";
-    else if (percentage >= 60)
-      grade = "C";
-
-    const result =
-      await Result.create({
-        studentName,
-        subject,
-        marksObtained,
-        totalMarks,
-        grade,
-      });
-
-    res.status(201).json(result);
-  } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
-  }
+}
+catch(error){
+res.status(500).json(error);
+}
 };
 
-export const deleteResult = async (
-  req,
-  res
-) => {
-  try {
-    await Result.findByIdAndDelete(
-      req.params.id
-    );
+// UPDATE
+exports.updateResult = async(req,res)=>{
+try{
 
-    res.json({
-      message: "Result Deleted",
-    });
-  } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
-  }
+const result = await Result.findByIdAndUpdate(
+req.params.id,
+req.body,
+{
+new:true
+});
+
+res.json(result);
+
+}
+catch(error){
+res.status(500).json(error);
+}
+};
+
+// DELETE
+exports.deleteResult = async(req,res)=>{
+try{
+
+await Result.findByIdAndDelete(
+req.params.id
+);
+
+res.json({
+message:"Deleted Successfully"
+});
+
+}
+catch(error){
+res.status(500).json(error);
+}
 };

@@ -1,109 +1,49 @@
 const Student = require("../models/Student");
 
-// GET ALL STUDENTS
-const getStudents = async (req, res) => {
+// GET ALL
+exports.getStudents = async (req, res) => {
   try {
     const students = await Student.find();
-
-    res.status(200).json(students);
+    res.json(students);
   } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
+    res.status(500).json(error);
   }
 };
 
-// GET SINGLE STUDENT
-const getStudentById = async (req, res) => {
+// ADD
+exports.addStudent = async (req, res) => {
   try {
-    const student = await Student.findById(
-      req.params.id
-    );
-
-    if (!student) {
-      return res.status(404).json({
-        message: "Student not found",
-      });
-    }
-
-    res.status(200).json(student);
-  } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
-  }
-};
-
-// CREATE STUDENT
-const createStudent = async (req, res) => {
-  try {
-    const student = await Student.create(
-      req.body
-    );
-
+    const student = await Student.create(req.body);
     res.status(201).json(student);
   } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
+    res.status(500).json(error);
   }
 };
 
-// UPDATE STUDENT
-const updateStudent = async (req, res) => {
+// UPDATE
+exports.updateStudent = async (req, res) => {
   try {
-    const student =
-      await Student.findByIdAndUpdate(
-        req.params.id,
-        req.body,
-        {
-          new: true,
-          runValidators: true,
-        }
-      );
+    const student = await Student.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      { new: true }
+    );
 
-    if (!student) {
-      return res.status(404).json({
-        message: "Student not found",
-      });
-    }
-
-    res.status(200).json(student);
+    res.json(student);
   } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
+    res.status(500).json(error);
   }
 };
 
-// DELETE STUDENT
-const deleteStudent = async (req, res) => {
+// DELETE
+exports.deleteStudent = async (req, res) => {
   try {
-    const student =
-      await Student.findByIdAndDelete(
-        req.params.id
-      );
+    await Student.findByIdAndDelete(req.params.id);
 
-    if (!student) {
-      return res.status(404).json({
-        message: "Student not found",
-      });
-    }
-
-    res.status(200).json({
-      message: "Student Deleted Successfully",
+    res.json({
+      message: "Student Deleted",
     });
   } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
+    res.status(500).json(error);
   }
-};
-
-module.exports = {
-  getStudents,
-  getStudentById,
-  createStudent,
-  updateStudent,
-  deleteStudent,
 };

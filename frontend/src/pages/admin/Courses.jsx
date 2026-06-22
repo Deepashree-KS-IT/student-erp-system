@@ -1,221 +1,180 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
+import Sidebar from "../../components/Sidebar";
 
 function Courses() {
-  const [courses, setCourses] = useState([]);
 
-  const [courseName, setCourseName] = useState("");
-  const [code, setCode] = useState("");
-  const [credits, setCredits] = useState("");
-  const [search, setSearch] = useState("");
+const [courses,setCourses]=useState([]);
 
-  useEffect(() => {
-    fetchCourses();
-  }, []);
+const [courseName,setCourseName]=useState("");
+const [department,setDepartment]=useState("");
+const [credits,setCredits]=useState("");
 
-  const fetchCourses = async () => {
-    try {
-      const res = await axios.get(
-        "http://localhost:5000/api/courses"
-      );
+const [editingId,setEditingId]=useState(null);
 
-      setCourses(res.data);
-    } catch (error) {
-      console.log(error);
-    }
-  };
+useEffect(()=>{
+fetchCourses();
+},[]);
 
-  const addCourse = async () => {
-    if (!courseName || !code || !credits) {
-      alert("Fill all fields");
-      return;
-    }
+const fetchCourses = async()=>{
+const res = await axios.get(
+"http://localhost:5000/api/courses"
+);
 
-    try {
-      await axios.post(
-        "http://localhost:5000/api/courses",
-        {
-          courseName,
-          code,
-          credits,
-        }
-      );
+setCourses(res.data);
+};
 
-      setCourseName("");
-      setCode("");
-      setCredits("");
+const handleSubmit = async()=>{
 
-      fetchCourses();
-    } catch (error) {
-      console.log(error);
-    }
-  };
+if(editingId){
 
-  const deleteCourse = async (id) => {
-    try {
-      await axios.delete(
-        `http://localhost:5000/api/courses/${id}`
-      );
+await axios.put(
+`http://localhost:5000/api/courses/${editingId}`,
+{
+courseName,
+department,
+credits
+}
+);
 
-      fetchCourses();
-    } catch (error) {
-      console.log(error);
-    }
-  };
+setEditingId(null);
 
-  const filteredCourses = courses.filter((course) =>
-    course.courseName
-      .toLowerCase()
-      .includes(search.toLowerCase())
-  );
+}
+else{
 
-  return (
-    <div style={{ padding: "30px" }}>
-      <h2>Course Management</h2>
+await axios.post(
+"http://localhost:5000/api/courses",
+{
+courseName,
+department,
+credits
+}
+);
 
-      <input
-        type="text"
-        placeholder="Search Course..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        style={searchStyle}
-      />
-
-      <div style={formStyle}>
-        <input
-          type="text"
-          placeholder="Course Name"
-          value={courseName}
-          onChange={(e) =>
-            setCourseName(e.target.value)
-          }
-          style={inputStyle}
-        />
-
-        <input
-          type="text"
-          placeholder="Course Code"
-          value={code}
-          onChange={(e) =>
-            setCode(e.target.value)
-          }
-          style={inputStyle}
-        />
-
-        <input
-          type="number"
-          placeholder="Credits"
-          value={credits}
-          onChange={(e) =>
-            setCredits(e.target.value)
-          }
-          style={inputStyle}
-        />
-
-        <button
-          onClick={addCourse}
-          style={addBtn}
-        >
-          Add Course
-        </button>
-      </div>
-
-      <table style={tableStyle}>
-        <thead>
-          <tr>
-            <th style={thStyle}>Course Name</th>
-            <th style={thStyle}>Code</th>
-            <th style={thStyle}>Credits</th>
-            <th style={thStyle}>Action</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          {filteredCourses.map((course) => (
-            <tr key={course._id}>
-              <td style={tdStyle}>
-                {course.courseName}
-              </td>
-
-              <td style={tdStyle}>
-                {course.code}
-              </td>
-
-              <td style={tdStyle}>
-                {course.credits}
-              </td>
-
-              <td style={tdStyle}>
-                <button
-                  onClick={() =>
-                    deleteCourse(course._id)
-                  }
-                  style={deleteBtn}
-                >
-                  Delete
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
 }
 
-const searchStyle = {
-  padding: "10px",
-  width: "300px",
-  marginBottom: "20px",
-  borderRadius: "6px",
-  border: "1px solid #ccc",
+setCourseName("");
+setDepartment("");
+setCredits("");
+
+fetchCourses();
+
 };
 
-const formStyle = {
-  display: "flex",
-  gap: "10px",
-  marginBottom: "20px",
-  flexWrap: "wrap",
+const editCourse=(item)=>{
+
+setEditingId(item._id);
+
+setCourseName(item.courseName);
+setDepartment(item.department);
+setCredits(item.credits);
+
 };
 
-const inputStyle = {
-  padding: "10px",
-  borderRadius: "6px",
-  border: "1px solid #ccc",
+const deleteCourse = async(id)=>{
+
+await axios.delete(
+`http://localhost:5000/api/courses/${id}`
+);
+
+fetchCourses();
+
 };
 
-const addBtn = {
-  background: "#2563eb",
-  color: "white",
-  border: "none",
-  padding: "10px 20px",
-  borderRadius: "6px",
-  cursor: "pointer",
-};
+return(
+<div style={{display:"flex"}}>
 
-const deleteBtn = {
-  background: "red",
-  color: "white",
-  border: "none",
-  padding: "8px 12px",
-  borderRadius: "5px",
-  cursor: "pointer",
-};
+<Sidebar/>
 
-const tableStyle = {
-  width: "100%",
-  borderCollapse: "collapse",
-};
+<div
+style={{
+width:"100%",
+padding:"30px",
+background:"#f1f5f9",
+minHeight:"100vh"
+}}
+>
 
-const thStyle = {
-  textAlign: "left",
-  borderBottom: "1px solid #ddd",
-  padding: "12px",
-};
+<h1>Courses</h1>
 
-const tdStyle = {
-  padding: "12px",
-  borderBottom: "1px solid #eee",
-};
+<input
+placeholder="Course Name"
+value={courseName}
+onChange={(e)=>setCourseName(e.target.value)}
+/>
+
+<input
+placeholder="Department"
+value={department}
+onChange={(e)=>setDepartment(e.target.value)}
+/>
+
+<input
+placeholder="Credits"
+value={credits}
+onChange={(e)=>setCredits(e.target.value)}
+/>
+
+<button onClick={handleSubmit}>
+{editingId ? "Update" : "Add"}
+</button>
+
+<table border="1" width="100%">
+<thead>
+
+<tr>
+<th>Course Name</th>
+<th>Department</th>
+<th>Credits</th>
+<th>Edit</th>
+<th>Delete</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+{
+courses.map((item)=>(
+
+<tr key={item._id}>
+
+<td>{item.courseName}</td>
+
+<td>{item.department}</td>
+
+<td>{item.credits}</td>
+
+<td>
+<button
+onClick={()=>editCourse(item)}
+>
+Edit
+</button>
+</td>
+
+<td>
+<button
+onClick={()=>deleteCourse(item._id)}
+>
+Delete
+</button>
+</td>
+
+</tr>
+
+))
+}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+);
+
+}
 
 export default Courses;

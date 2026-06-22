@@ -1,295 +1,180 @@
-import { useEffect, useState } from "react";
+import { useState,useEffect } from "react";
 import axios from "axios";
-import Layout from "../../components/Layout";
+import Sidebar from "../../components/Sidebar";
 
-function Results() {
-  const [results, setResults] = useState([]);
+function Results(){
 
-  const [studentName, setStudentName] =
-    useState("");
+const [results,setResults]=useState([]);
 
-  const [subject, setSubject] =
-    useState("");
+const [studentName,setStudentName]=useState("");
+const [subject,setSubject]=useState("");
+const [marks,setMarks]=useState("");
 
-  const [marksObtained, setMarksObtained] =
-    useState("");
+const [editingId,setEditingId]=useState(null);
 
-  const [totalMarks, setTotalMarks] =
-    useState("");
+useEffect(()=>{
+fetchResults();
+},[]);
 
-  const [search, setSearch] = useState("");
+const fetchResults = async()=>{
+const res = await axios.get(
+"http://localhost:5000/api/results"
+);
 
-  useEffect(() => {
-    fetchResults();
-  }, []);
+setResults(res.data);
+};
 
-  const fetchResults = async () => {
-    try {
-      const res = await axios.get(
-        "http://localhost:5000/api/results"
-      );
+const handleSubmit = async()=>{
 
-      setResults(res.data);
-    } catch (error) {
-      console.log(error);
-    }
-  };
+if(editingId){
 
-  const addResult = async () => {
-    if (
-      !studentName ||
-      !subject ||
-      !marksObtained ||
-      !totalMarks
-    ) {
-      alert("Fill all fields");
-      return;
-    }
+await axios.put(
+`http://localhost:5000/api/results/${editingId}`,
+{
+studentName,
+subject,
+marks
+}
+);
 
-    try {
-      await axios.post(
-        "http://localhost:5000/api/results",
-        {
-          studentName,
-          subject,
-          marksObtained,
-          totalMarks,
-        }
-      );
+setEditingId(null);
 
-      setStudentName("");
-      setSubject("");
-      setMarksObtained("");
-      setTotalMarks("");
+}
+else{
 
-      fetchResults();
-    } catch (error) {
-      console.log(error);
-    }
-  };
+await axios.post(
+"http://localhost:5000/api/results",
+{
+studentName,
+subject,
+marks
+}
+);
 
-  const deleteResult = async (id) => {
-    try {
-      await axios.delete(
-        `http://localhost:5000/api/results/${id}`
-      );
-
-      fetchResults();
-    } catch (error) {
-      console.log(error);
-    }
-  };
-
-  const filteredResults =
-    results.filter((result) =>
-      result.studentName
-        ?.toLowerCase()
-        .includes(search.toLowerCase())
-    );
-
-  return (
-    <Layout>
-      <div>
-        <h2>Results Management</h2>
-
-        <input
-          type="text"
-          placeholder="Search Student..."
-          value={search}
-          onChange={(e) =>
-            setSearch(e.target.value)
-          }
-          style={searchStyle}
-        />
-
-        <div style={formStyle}>
-          <input
-            type="text"
-            placeholder="Student Name"
-            value={studentName}
-            onChange={(e) =>
-              setStudentName(e.target.value)
-            }
-            style={inputStyle}
-          />
-
-          <input
-            type="text"
-            placeholder="Subject"
-            value={subject}
-            onChange={(e) =>
-              setSubject(e.target.value)
-            }
-            style={inputStyle}
-          />
-
-          <input
-            type="number"
-            placeholder="Marks Obtained"
-            value={marksObtained}
-            onChange={(e) =>
-              setMarksObtained(
-                e.target.value
-              )
-            }
-            style={inputStyle}
-          />
-
-          <input
-            type="number"
-            placeholder="Total Marks"
-            value={totalMarks}
-            onChange={(e) =>
-              setTotalMarks(
-                e.target.value
-              )
-            }
-            style={inputStyle}
-          />
-
-          <button
-            onClick={addResult}
-            style={addBtn}
-          >
-            Add Result
-          </button>
-        </div>
-
-        <table style={tableStyle}>
-          <thead>
-            <tr>
-              <th style={thStyle}>
-                Student
-              </th>
-
-              <th style={thStyle}>
-                Subject
-              </th>
-
-              <th style={thStyle}>
-                Marks
-              </th>
-
-              <th style={thStyle}>
-                Total
-              </th>
-
-              <th style={thStyle}>
-                Grade
-              </th>
-
-              <th style={thStyle}>
-                Action
-              </th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {filteredResults.map(
-              (result) => (
-                <tr key={result._id}>
-                  <td style={tdStyle}>
-                    {
-                      result.studentName
-                    }
-                  </td>
-
-                  <td style={tdStyle}>
-                    {result.subject}
-                  </td>
-
-                  <td style={tdStyle}>
-                    {
-                      result.marksObtained
-                    }
-                  </td>
-
-                  <td style={tdStyle}>
-                    {
-                      result.totalMarks
-                    }
-                  </td>
-
-                  <td style={tdStyle}>
-                    {result.grade}
-                  </td>
-
-                  <td style={tdStyle}>
-                    <button
-                      onClick={() =>
-                        deleteResult(
-                          result._id
-                        )
-                      }
-                      style={deleteBtn}
-                    >
-                      Delete
-                    </button>
-                  </td>
-                </tr>
-              )
-            )}
-          </tbody>
-        </table>
-      </div>
-    </Layout>
-  );
 }
 
-const searchStyle = {
-  padding: "10px",
-  width: "300px",
-  marginBottom: "20px",
-  borderRadius: "6px",
-  border: "1px solid #ccc",
+setStudentName("");
+setSubject("");
+setMarks("");
+
+fetchResults();
+
 };
 
-const formStyle = {
-  display: "flex",
-  gap: "10px",
-  flexWrap: "wrap",
-  marginBottom: "20px",
+const editResult=(item)=>{
+
+setEditingId(item._id);
+
+setStudentName(item.studentName);
+setSubject(item.subject);
+setMarks(item.marks);
+
 };
 
-const inputStyle = {
-  padding: "10px",
-  borderRadius: "6px",
-  border: "1px solid #ccc",
+const deleteResult=async(id)=>{
+
+await axios.delete(
+`http://localhost:5000/api/results/${id}`
+);
+
+fetchResults();
+
 };
 
-const addBtn = {
-  background: "#2563eb",
-  color: "white",
-  border: "none",
-  padding: "10px 20px",
-  borderRadius: "6px",
-  cursor: "pointer",
-};
+return(
 
-const deleteBtn = {
-  background: "red",
-  color: "white",
-  border: "none",
-  padding: "8px 12px",
-  borderRadius: "5px",
-  cursor: "pointer",
-};
+<div style={{display:"flex"}}>
 
-const tableStyle = {
-  width: "100%",
-  borderCollapse: "collapse",
-  background: "white",
-};
+<Sidebar/>
 
-const thStyle = {
-  padding: "12px",
-  borderBottom: "1px solid #ddd",
-  textAlign: "left",
-};
+<div
+style={{
+width:"100%",
+padding:"30px",
+background:"#f1f5f9",
+minHeight:"100vh"
+}}
+>
 
-const tdStyle = {
-  padding: "12px",
-  borderBottom: "1px solid #eee",
-};
+<h1>Results</h1>
+
+<input
+placeholder="Student Name"
+value={studentName}
+onChange={(e)=>setStudentName(e.target.value)}
+/>
+
+<input
+placeholder="Subject"
+value={subject}
+onChange={(e)=>setSubject(e.target.value)}
+/>
+
+<input
+placeholder="Marks"
+value={marks}
+onChange={(e)=>setMarks(e.target.value)}
+/>
+
+<button onClick={handleSubmit}>
+{editingId ? "Update" : "Add"}
+</button>
+
+<table border="1" width="100%">
+<thead>
+<tr>
+<th>Student</th>
+<th>Subject</th>
+<th>Marks</th>
+<th>Edit</th>
+<th>Delete</th>
+</tr>
+</thead>
+
+<tbody>
+
+{
+results.map((item)=>(
+
+<tr key={item._id}>
+
+<td>{item.studentName}</td>
+
+<td>{item.subject}</td>
+
+<td>{item.marks}</td>
+
+<td>
+<button
+onClick={()=>editResult(item)}
+>
+Edit
+</button>
+</td>
+
+<td>
+<button
+onClick={()=>deleteResult(item._id)}
+>
+Delete
+</button>
+</td>
+
+</tr>
+
+))
+}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+);
+
+}
 
 export default Results;

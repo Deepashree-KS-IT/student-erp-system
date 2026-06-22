@@ -1,20 +1,22 @@
-import express from "express";
-
-import {
-  getResults,
-  addResult,
-  deleteResult,
-} from "../controllers/resultController.js";
+const express = require("express");
 
 const router = express.Router();
 
-router.get("/", getResults);
+const {
+getResults,
+addResult,
+updateResult,
+deleteResult
+}
+=
+require("../controllers/resultController");
 
-router.post("/", addResult);
+router.get("/",getResults);
 
-router.delete(
-  "/:id",
-  deleteResult
-);
+router.post("/",addResult);
 
-export default router;
+router.put("/:id",updateResult);
+
+router.delete("/:id",deleteResult);
+
+module.exports = router;

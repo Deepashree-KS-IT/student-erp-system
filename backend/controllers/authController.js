@@ -1,55 +1,25 @@
-import Admin from "../models/Admin.js";
-import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
-
-export const login = async (
-  req,
-  res
-) => {
+exports.login = async (req, res) => {
   try {
-    const { email, password } =
-      req.body;
+    console.log(req.body);
 
-    const admin =
-      await Admin.findOne({
-        email,
-      });
+    const { email, password } = req.body;
 
-    if (!admin) {
-      return res.status(400).json({
-        message:
-          "Invalid Credentials",
-      });
-    }
-
-    const isMatch =
-      await bcrypt.compare(
-        password,
-        admin.password
-      );
-
-    if (!isMatch) {
-      return res.status(400).json({
-        message:
-          "Invalid Credentials",
+    if (
+      email === "admin@gmail.com" &&
+      password === "admin123"
+    ) {
+      return res.json({
+        success: true,
+        token: "admin-token",
       });
     }
 
-    const token = jwt.sign(
-      {
-        id: admin._id,
-      },
-      "studenterpsecret",
-      {
-        expiresIn: "1d",
-      }
-    );
-
-    res.json({
-      token,
+    return res.status(401).json({
+      success: false,
+      message: "Invalid Credentials",
     });
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       message: error.message,
     });
   }
